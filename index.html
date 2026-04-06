@@ -1,0 +1,2636 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXARA - Experiencia Educativa Interactiva</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .avatar-guide {
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 1.25rem;
+        align-items: center;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .robot-full {
+        width: 132px;
+        margin: 0 auto;
+        position: relative;
+        filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.45));
+        animation: robotFloat 3s ease-in-out infinite;
+      }
+
+      .robot-antenna {
+        width: 6px;
+        height: 22px;
+        margin: 0 auto;
+        background: linear-gradient(180deg, rgba(0, 240, 255, 0.9), rgba(139, 92, 246, 0.9));
+        border-radius: 6px;
+        position: relative;
+      }
+
+      .robot-antenna::after {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--color-primary);
+        box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+        animation: antennaPulse 1.6s ease-in-out infinite;
+      }
+
+      .robot-head {
+        width: 92px;
+        height: 74px;
+        margin: 0.35rem auto 0;
+        border: 2px solid rgba(0, 240, 255, 0.62);
+        border-radius: 18px;
+        background: rgba(0, 5, 15, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.95rem;
+        position: relative;
+        box-shadow: inset 0 0 20px rgba(139, 92, 246, 0.26);
+      }
+
+      .robot-eye {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--color-primary);
+        box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+        animation: eyeBlink 4.5s infinite;
+      }
+
+      .robot-mouth {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        width: 18px;
+        height: 4px;
+        border-radius: 6px;
+        transform: translateX(-50%);
+        background: rgba(139, 92, 246, 0.9);
+        transition: all 0.2s ease;
+      }
+
+      .robot-full.talking .robot-mouth {
+        width: 24px;
+        height: 8px;
+        border-radius: 10px;
+        animation: robotTalk 0.35s infinite;
+      }
+
+      .robot-neck {
+        width: 28px;
+        height: 10px;
+        margin: 0 auto;
+        border-radius: 6px;
+        background: linear-gradient(90deg, rgba(0, 240, 255, 0.6), rgba(139, 92, 246, 0.6));
+      }
+
+      .robot-torso {
+        width: 104px;
+        height: 88px;
+        margin: 0.35rem auto 0;
+        border-radius: 16px;
+        border: 2px solid rgba(139, 92, 246, 0.62);
+        background: rgba(10, 10, 25, 0.92);
+        position: relative;
+      }
+
+      .core-light {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--color-primary);
+        box-shadow: 0 0 18px rgba(0, 240, 255, 0.95), 0 0 35px rgba(139, 92, 246, 0.7);
+        animation: corePulse 1.5s ease-in-out infinite;
+      }
+
+      .robot-arms {
+        position: absolute;
+        top: 92px;
+        left: 50%;
+        width: 168px;
+        transform: translateX(-50%);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .arm {
+        width: 24px;
+        height: 76px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(0, 240, 255, 0.75), rgba(139, 92, 246, 0.85));
+      }
+
+      .arm.left {
+        transform: rotate(12deg);
+      }
+
+      .arm.right {
+        transform: rotate(-12deg);
+      }
+
+      .robot-legs {
+        width: 76px;
+        margin: 0.25rem auto 0;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .leg {
+        width: 24px;
+        height: 64px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, rgba(0, 240, 255, 0.64), rgba(139, 92, 246, 0.9));
+      }
+
+      .avatar-status {
+        margin-top: 0.6rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--color-text-muted);
+        font-size: 0.82rem;
+        letter-spacing: 0.03rem;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 8px #22c55e;
+      }
+
+      .story-panel {
+        flex: 1;
+        text-align: left;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--glass-border);
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+      }
+
+      .story-panel h4 {
+        color: var(--color-primary);
+        margin-bottom: 0.6rem;
+        font-size: 1rem;
+      }
+
+      .story-panel p {
+        margin: 0;
+        min-height: 7.2rem;
+      }
+
+      .world-visual {
+        margin-bottom: 1.2rem;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--glass-border);
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      .world-visual img {
+        display: block;
+        width: 100%;
+        height: 170px;
+        object-fit: cover;
+      }
+
+      .world-caption {
+        margin: 0;
+        padding: 0.65rem 0.9rem;
+        color: var(--color-text-muted);
+        font-size: 0.92rem;
+        text-align: left;
+      }
+
+      .crossword-card {
+        margin-top: 1.1rem;
+        text-align: left;
+      }
+
+      .crossword-clues {
+        margin: 0 0 1.1rem;
+        padding-left: 1.1rem;
+        color: var(--color-text-muted);
+        line-height: 1.65;
+      }
+
+      .crossword-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.8rem;
+      }
+
+      .crossword-item {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 0.7rem;
+      }
+
+      .crossword-item label {
+        display: block;
+        color: var(--color-text-muted);
+        font-size: 0.82rem;
+        margin-bottom: 0.35rem;
+      }
+
+      .crossword-input {
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 240, 255, 0.45);
+        background: rgba(0, 0, 0, 0.45);
+        color: var(--color-primary);
+        font-family: "Consolas", "Monaco", monospace;
+        text-transform: uppercase;
+        outline: none;
+      }
+
+      .crossword-input:focus {
+        border-color: var(--color-secondary);
+        box-shadow: 0 0 10px rgba(139, 92, 246, 0.45);
+      }
+
+      .crossword-actions {
+        margin-top: 1rem;
+      }
+
+      .crossword-btn {
+        padding: 0.75rem 1.2rem;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg, var(--color-secondary), var(--color-accent));
+        color: white;
+        font-weight: 700;
+        letter-spacing: 0.04rem;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+      }
+
+      .crossword-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.55);
+      }
+
+      .crossword-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .system-note {
+        margin-top: 0.6rem;
+        color: var(--color-text-muted);
+        font-size: 0.86rem;
+      }
+
+      .mission-ai-panel {
+        margin: 1rem auto 1.4rem;
+        padding: 1rem;
+        border-radius: 16px;
+        border: 1px solid var(--glass-border);
+        background: rgba(8, 10, 22, 0.78);
+        max-width: 860px;
+        position: sticky;
+        top: 96px;
+        z-index: 2;
+      }
+
+      .mission-ai-panel[hidden] {
+        display: none !important;
+      }
+
+      .mission-card::before {
+        pointer-events: none;
+      }
+
+      .mission-ai-panel.offline {
+        border-color: rgba(139, 92, 246, 0.35);
+        background: rgba(8, 10, 22, 0.62);
+      }
+
+      .mission-ai-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        margin-bottom: 0.7rem;
+      }
+
+      .mission-ai-title {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--color-primary);
+      }
+
+      .mission-ai-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+
+      .mission-ai-close {
+        border: 1px solid rgba(139, 92, 246, 0.45);
+        background: rgba(139, 92, 246, 0.14);
+        color: #d8c9ff;
+        border-radius: 8px;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+
+      .mission-ai-status {
+        font-size: 0.78rem;
+        color: var(--color-text-muted);
+      }
+
+      .mission-ai-response {
+        min-height: 58px;
+        margin: 0 0 0.8rem;
+        padding: 0.75rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        background: rgba(0, 0, 0, 0.35);
+        color: var(--color-text);
+        line-height: 1.55;
+      }
+
+      .mission-ai-history {
+        max-height: 220px;
+        overflow: auto;
+        display: grid;
+        gap: 0.5rem;
+        margin: 0 0 0.8rem;
+        padding-right: 0.15rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .mission-ai-msg {
+        border-radius: 10px;
+        padding: 0.55rem 0.7rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.28);
+      }
+
+      .mission-ai-msg.user {
+        border-color: rgba(139, 92, 246, 0.4);
+        background: rgba(139, 92, 246, 0.12);
+      }
+
+      .mission-ai-msg.assistant {
+        border-color: rgba(0, 240, 255, 0.28);
+        background: rgba(0, 240, 255, 0.09);
+      }
+
+      .mission-ai-msg-role {
+        display: inline-block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06rem;
+        color: var(--color-text-muted);
+        margin-bottom: 0.2rem;
+      }
+
+      .mission-ai-msg p {
+        margin: 0;
+        color: var(--color-text);
+        line-height: 1.45;
+      }
+
+      .mission-ai-controls {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 0.55rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .mission-ai-input {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid rgba(139, 92, 246, 0.45);
+        background: rgba(0, 0, 0, 0.45);
+        color: var(--color-text);
+        padding: 0.7rem 0.8rem;
+        outline: none;
+      }
+
+      .mission-ai-input:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+      }
+
+      .mission-ai-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.7rem 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+      }
+
+      .mission-ai-btn.primary {
+        background: linear-gradient(135deg, var(--color-secondary), var(--color-accent));
+        color: #fff;
+      }
+
+      .mission-ai-btn.secondary {
+        background: rgba(0, 240, 255, 0.12);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        color: var(--color-primary);
+      }
+
+      .mission-ai-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .mission-ai-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.7rem;
+        position: relative;
+        z-index: 2;
+      }
+
+      .mission-ai-chip {
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        background: rgba(139, 92, 246, 0.12);
+        color: var(--color-text);
+        border-radius: 999px;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.78rem;
+        cursor: pointer;
+      }
+
+      .mission-ai-disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      .code-card.locked {
+        opacity: 0.76;
+      }
+
+      .keypad-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .video-trigger-wrap {
+        text-align: center;
+        margin-top: 1.5rem;
+      }
+
+      .video-topic-btn {
+        padding: 0.9rem 1.5rem;
+        border: 1px solid rgba(0, 240, 255, 0.4);
+        border-radius: 999px;
+        background: rgba(0, 240, 255, 0.08);
+        color: var(--color-primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+      }
+
+      .video-topic-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+      }
+
+      /* Safety rule: Concept section must not show the old video CTA. */
+      #concepto .video-topic-btn,
+      #concepto [data-video-topic="intro"] {
+        display: none !important;
+      }
+
+      .video-modal {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10050;
+        padding: 1rem;
+      }
+
+      body.custom-cursor,
+      body.custom-cursor * {
+        cursor: none !important;
+      }
+
+      .cursor-dot,
+      .cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        z-index: 12000;
+        will-change: transform, opacity, box-shadow;
+      }
+
+      .cursor-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(0, 240, 255, 0.95);
+        box-shadow: 0 0 18px rgba(0, 240, 255, 0.85), 0 0 36px rgba(0, 240, 255, 0.35);
+        transition: opacity 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+      }
+
+      .cursor-ring {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1.6px solid rgba(0, 240, 255, 0.75);
+        box-shadow: 0 0 20px rgba(0, 240, 255, 0.25), inset 0 0 14px rgba(139, 92, 246, 0.2);
+        transition: opacity 0.2s ease, width 0.22s ease, height 0.22s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+      }
+
+      .cursor-dot.active,
+      .cursor-ring.active {
+        opacity: 1;
+      }
+
+      .cursor-dot.hover {
+        transform: translate(-50%, -50%) scale(1.2);
+        box-shadow: 0 0 22px rgba(0, 240, 255, 0.95), 0 0 44px rgba(139, 92, 246, 0.5);
+      }
+
+      .cursor-ring.hover {
+        width: 44px;
+        height: 44px;
+        border-color: rgba(139, 92, 246, 0.95);
+        box-shadow: 0 0 24px rgba(139, 92, 246, 0.55), inset 0 0 16px rgba(0, 240, 255, 0.3);
+      }
+
+      .cursor-dot.pressed {
+        transform: translate(-50%, -50%) scale(0.82);
+      }
+
+      .cursor-ring.pressed {
+        width: 28px;
+        height: 28px;
+      }
+
+      .video-modal.active {
+        display: flex;
+      }
+
+      .video-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(2, 4, 12, 0.8);
+        backdrop-filter: blur(4px);
+      }
+
+      .video-modal-content {
+        position: relative;
+        width: min(980px, 100%);
+        background: rgba(10, 10, 20, 0.96);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1rem;
+        z-index: 1;
+      }
+
+      .video-modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.8rem;
+      }
+
+      .video-modal-head h3 {
+        margin: 0;
+        color: var(--color-primary);
+        font-size: 1.05rem;
+      }
+
+      .video-close-btn {
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--color-text);
+      }
+
+      .video-frame-wrap {
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--glass-border);
+      }
+
+      .video-frame-wrap iframe {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        display: block;
+      }
+
+      .video-list {
+        margin-top: 0.85rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .video-list-btn {
+        border: 1px solid var(--glass-border);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--color-text);
+        padding: 0.4rem 0.75rem;
+        cursor: pointer;
+        font-size: 0.83rem;
+      }
+
+      .video-list-btn.active {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+        background: rgba(0, 240, 255, 0.1);
+      }
+
+      .site-avatar {
+        position: fixed;
+        right: 1rem;
+        bottom: 1rem;
+        z-index: 10020;
+        width: 102px;
+        user-select: none;
+      }
+
+      .site-avatar-body {
+        position: relative;
+        width: 102px;
+        margin: 0 auto;
+        filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.45));
+        animation: robotFloat 3s ease-in-out infinite;
+        transform-origin: bottom right;
+        transition: transform 0.28s ease, filter 0.28s ease;
+      }
+
+      .site-avatar.expanded .site-avatar-body {
+        transform: scale(1.32);
+        filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.65));
+      }
+
+      .site-avatar .robot-antenna {
+        width: 5px;
+        height: 16px;
+      }
+
+      .site-avatar .robot-head {
+        width: 68px;
+        height: 54px;
+        gap: 0.75rem;
+        cursor: pointer;
+      }
+
+      .site-avatar .robot-head:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+      }
+
+      .site-avatar .robot-neck {
+        width: 20px;
+        height: 7px;
+      }
+
+      .site-avatar .robot-torso {
+        width: 80px;
+        height: 64px;
+      }
+
+      .site-avatar .core-light {
+        width: 16px;
+        height: 16px;
+      }
+
+      .site-avatar .robot-arms {
+        top: 68px;
+        width: 126px;
+      }
+
+      .site-avatar .arm {
+        width: 16px;
+        height: 56px;
+      }
+
+      .site-avatar .robot-legs {
+        width: 56px;
+      }
+
+      .site-avatar .leg {
+        width: 16px;
+        height: 46px;
+      }
+
+      .site-avatar.head-only .robot-neck,
+      .site-avatar.head-only .robot-torso,
+      .site-avatar.head-only .robot-arms,
+      .site-avatar.head-only .robot-legs {
+        display: none;
+      }
+
+      .site-avatar-bubble {
+        margin-top: 0.45rem;
+        font-size: 0.72rem;
+        color: var(--color-text);
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        padding: 0.45rem 0.5rem;
+        text-align: center;
+        line-height: 1.4;
+      }
+
+      .site-avatar-btn {
+        width: 100%;
+        margin-top: 0.4rem;
+        border: 1px solid rgba(0, 240, 255, 0.35);
+        border-radius: 10px;
+        background: rgba(0, 240, 255, 0.08);
+        color: var(--color-primary);
+        padding: 0.35rem 0.5rem;
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+
+      .site-avatar-btn.secondary {
+        border-color: rgba(139, 92, 246, 0.45);
+        background: rgba(139, 92, 246, 0.14);
+        color: #d8c9ff;
+      }
+
+      .site-avatar-actions {
+        display: grid;
+        gap: 0.35rem;
+        position: relative;
+      }
+
+      .site-avatar-btn.secondary {
+        order: 1;
+      }
+
+      .site-avatar-helper {
+        position: absolute;
+        right: calc(100% + 0.45rem);
+        top: 0.95rem;
+        width: 168px;
+        margin: 0;
+        padding: 0.45rem 0.55rem;
+        font-size: 0.67rem;
+        color: var(--color-text);
+        line-height: 1.35;
+        text-align: center;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 240, 255, 0.35);
+        background: rgba(0, 0, 0, 0.82);
+        box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+      }
+
+      .site-avatar-helper::after {
+        content: "";
+        position: absolute;
+        top: 1.25rem;
+        right: -8px;
+        width: 14px;
+        height: 14px;
+        transform: rotate(45deg);
+        background: rgba(0, 0, 0, 0.82);
+        border-top: 1px solid rgba(0, 240, 255, 0.35);
+        border-right: 1px solid rgba(0, 240, 255, 0.35);
+      }
+
+      #avatarVideoBtn {
+        order: 3;
+      }
+
+      .tools-compact {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 0.95rem;
+      }
+
+      .tool-accordion {
+        padding: 0.95rem;
+      }
+
+      /* El pseudo-elemento de .card cubre toda la tarjeta; lo desactivamos
+         para que el boton + sea clickeable. */
+      .tool-accordion::before {
+        pointer-events: none;
+      }
+
+      .tool-summary {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .tool-summary,
+      .tool-details {
+        position: relative;
+        z-index: 1;
+      }
+
+      .tool-summary-main {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        min-width: 0;
+      }
+
+      .tool-accordion .tool-logo {
+        width: 56px;
+        height: 56px;
+        font-size: 1.35rem;
+        border-radius: 14px;
+      }
+
+      .tool-summary-text {
+        min-width: 0;
+      }
+
+      .tool-summary-text h3 {
+        margin: 0;
+        font-size: 1.02rem;
+        color: var(--color-text);
+      }
+
+      .tool-type {
+        margin-top: 0.2rem;
+        display: inline-block;
+        color: var(--color-primary);
+        font-size: 0.78rem;
+        letter-spacing: 0.02rem;
+      }
+
+      .tool-expand-icon {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 240, 255, 0.4);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        font-size: 1.25rem;
+        font-weight: 700;
+        transition: var(--transition-smooth);
+      }
+
+      .tool-accordion.open .tool-expand-icon {
+        border-color: var(--color-secondary);
+        color: var(--color-secondary);
+      }
+
+      .tool-details {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(100, 100, 255, 0.25);
+      }
+
+      .tool-details p {
+        color: var(--color-text-muted);
+        margin-bottom: 0.75rem;
+      }
+
+      @keyframes robotFloat {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+          filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.6));
+        }
+
+        50% {
+          transform: translateY(-8px) scale(1.03);
+          filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.8));
+        }
+      }
+
+      @keyframes eyeBlink {
+        0%,
+        47%,
+        49%,
+        100% {
+          transform: scaleY(1);
+        }
+        48% {
+          transform: scaleY(0.15);
+        }
+      }
+
+      @keyframes robotTalk {
+        0%,
+        100% {
+          transform: translateX(-50%) scaleY(1);
+        }
+        50% {
+          transform: translateX(-50%) scaleY(1.45);
+        }
+      }
+
+      @keyframes corePulse {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.16);
+        }
+      }
+
+      @keyframes antennaPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.55;
+        }
+      }
+
+      .multimedia-objects {
+        position: fixed;
+        inset: 92px 0 0;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
+        opacity: 0.32;
+        transition: opacity 0.35s ease;
+      }
+
+      .multimedia-objects.dimmed {
+        opacity: 0.15;
+      }
+
+      .multimedia-objects.minimal {
+        opacity: 0.11;
+      }
+
+      .floating-object {
+        --mx: 0px;
+        --my: 0px;
+        position: absolute;
+        width: 84px;
+        height: 84px;
+        transform: translate3d(var(--mx), var(--my), 0) scale(0.92);
+        transition: transform 0.3s ease-out, opacity 0.3s ease, filter 0.3s ease;
+        opacity: 0;
+        filter: saturate(0.9);
+      }
+
+      .floating-object.active {
+        opacity: 0.38;
+      }
+
+      .floating-object.glow {
+        opacity: 0.8;
+        filter: saturate(1.45) brightness(1.18);
+      }
+
+      .floating-object:nth-child(1) {
+        top: 10%;
+        left: 3.5%;
+      }
+
+      .floating-object:nth-child(2) {
+        top: 18%;
+        right: 4.5%;
+      }
+
+      .floating-object:nth-child(3) {
+        top: 41%;
+        left: 2.8%;
+      }
+
+      .floating-object:nth-child(4) {
+        top: 56%;
+        right: 3.2%;
+      }
+
+      .floating-object:nth-child(5) {
+        bottom: 23%;
+        left: 5%;
+      }
+
+      .floating-object:nth-child(6) {
+        bottom: 16%;
+        right: 7%;
+      }
+
+      .floating-object:nth-child(7) {
+        bottom: 8%;
+        left: 13%;
+      }
+
+      .floating-object:nth-child(8) {
+        bottom: 9%;
+        right: 15%;
+      }
+
+      .object-core {
+        position: absolute;
+        inset: 0;
+        border-radius: 18px;
+        border: 1px solid rgba(0, 240, 255, 0.35);
+        background: linear-gradient(160deg, rgba(6, 15, 35, 0.72), rgba(18, 10, 38, 0.52));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        font-size: 0.9rem;
+        font-weight: 800;
+        letter-spacing: 0.04rem;
+        box-shadow: 0 0 16px rgba(0, 240, 255, 0.16), inset 0 0 14px rgba(139, 92, 246, 0.2);
+        animation: objectBob 4s ease-in-out infinite;
+      }
+
+      .floating-object.glow .object-core {
+        box-shadow: 0 0 34px rgba(0, 240, 255, 0.65), inset 0 0 26px rgba(139, 92, 246, 0.5);
+      }
+
+      .object-ring {
+        position: absolute;
+        inset: -8px;
+        border-radius: 22px;
+        border: 1px solid rgba(139, 92, 246, 0.3);
+        animation: objectSpin 9s linear infinite;
+      }
+
+      .floating-object.glow .object-ring {
+        border-color: rgba(0, 240, 255, 0.85);
+      }
+
+      .object-ring::before {
+        content: "";
+        position: absolute;
+        top: -3px;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        background: var(--color-secondary);
+        box-shadow: 0 0 10px rgba(139, 92, 246, 0.7);
+      }
+
+      .object-label {
+        position: absolute;
+        bottom: -1.1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.66rem;
+        color: rgba(224, 224, 224, 0.72);
+        letter-spacing: 0.08rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .object-wave .object-core {
+        border-radius: 999px;
+      }
+
+      .object-code .object-core {
+        border-radius: 10px;
+      }
+
+      .object-coreline .object-ring {
+        border-style: dashed;
+      }
+
+      .object-image .object-core {
+        color: #67e8f9;
+      }
+
+      .object-audio .object-core {
+        color: #c4b5fd;
+      }
+
+      .object-video .object-core {
+        color: #f0abfc;
+      }
+
+      .object-code .object-core {
+        color: #22d3ee;
+      }
+
+      .object-ux .object-core {
+        color: #a5b4fc;
+      }
+
+      .object-grid .object-core {
+        color: #93c5fd;
+      }
+
+      .object-tools .object-core {
+        color: #67e8f9;
+      }
+
+      .object-coreline .object-core {
+        color: #f9a8d4;
+      }
+
+      @keyframes objectBob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+
+      @keyframes objectSpin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .core-fusion {
+        position: relative;
+        margin: 1rem auto 1.4rem;
+        max-width: 460px;
+        display: grid;
+        justify-items: center;
+        gap: 0.65rem;
+      }
+
+      .core-arena {
+        width: min(58vw, 280px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        position: relative;
+        background: radial-gradient(circle at center, rgba(0, 240, 255, 0.14) 0%, rgba(139, 92, 246, 0.06) 40%, transparent 70%);
+        border: 1px solid rgba(0, 240, 255, 0.24);
+        box-shadow: inset 0 0 35px rgba(0, 240, 255, 0.12);
+      }
+
+      .core-arena::before,
+      .core-arena::after {
+        content: "";
+        position: absolute;
+        inset: 12%;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 240, 255, 0.14);
+      }
+
+      .core-arena::after {
+        inset: 28%;
+        border-color: rgba(139, 92, 246, 0.2);
+      }
+
+      .fusion-fragment {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        font-size: 1.2rem;
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+        filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.55));
+        transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.85s ease;
+        transition-delay: var(--delay);
+        animation: fusionHover 3.2s ease-in-out infinite;
+      }
+
+      .fusion-core {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 78px;
+        height: 78px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%) scale(0.75);
+        background: radial-gradient(circle at 30% 30%, rgba(0, 240, 255, 0.95), rgba(139, 92, 246, 0.9));
+        box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+        opacity: 0.72;
+        transition: transform 0.9s ease, box-shadow 0.9s ease, opacity 0.9s ease;
+      }
+
+      .fusion-core::before,
+      .fusion-core::after {
+        content: "";
+        position: absolute;
+        inset: -12px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 240, 255, 0.32);
+        animation: coreOrbit 9s linear infinite;
+      }
+
+      .fusion-core::after {
+        inset: -24px;
+        border-color: rgba(139, 92, 246, 0.3);
+        animation-duration: 12s;
+        animation-direction: reverse;
+      }
+
+      .fusion-center {
+        position: absolute;
+        inset: 24%;
+        border-radius: 50%;
+        background: radial-gradient(circle at center, rgba(255, 255, 255, 0.95), rgba(0, 240, 255, 0.9) 40%, rgba(139, 92, 246, 0.55) 100%);
+        box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.5);
+      }
+
+      .fusion-status {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: 0.95rem;
+        letter-spacing: 0.03rem;
+      }
+
+      .core-fusion.fusion-active .fusion-fragment {
+        animation: none;
+        transform: translate(-50%, -50%) scale(0.3);
+        opacity: 0;
+      }
+
+      .core-fusion.fusion-active .fusion-core {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 1;
+        box-shadow: 0 0 40px rgba(0, 240, 255, 0.8), 0 0 70px rgba(139, 92, 246, 0.55);
+      }
+
+      .core-fusion.fusion-complete .fusion-core {
+        animation: coreVictoryPulse 1.5s ease-in-out infinite;
+      }
+
+      .restoration-wave {
+        position: fixed;
+        inset: 0;
+        z-index: 9997;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .restoration-wave::before,
+      .restoration-wave::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%) scale(0.15);
+        opacity: 0;
+      }
+
+      .restoration-wave::before {
+        border: 2px solid rgba(0, 240, 255, 0.75);
+        box-shadow: 0 0 45px rgba(0, 240, 255, 0.4);
+      }
+
+      .restoration-wave::after {
+        border: 2px solid rgba(139, 92, 246, 0.68);
+        box-shadow: 0 0 55px rgba(139, 92, 246, 0.45);
+      }
+
+      .restoration-wave.active {
+        opacity: 1;
+      }
+
+      .restoration-wave.active::before {
+        animation: waveExpand 1.4s ease-out forwards;
+      }
+
+      .restoration-wave.active::after {
+        animation: waveExpand 1.4s ease-out 0.14s forwards;
+      }
+
+      @keyframes fusionHover {
+        0%,
+        100% {
+          transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+        }
+        50% {
+          transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) - 8px));
+        }
+      }
+
+      @keyframes coreOrbit {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes coreVictoryPulse {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1.04);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.15);
+        }
+      }
+
+      @keyframes waveExpand {
+        0% {
+          transform: translate(-50%, -50%) scale(0.15);
+          opacity: 0.95;
+        }
+        60% {
+          opacity: 0.4;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(36);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .multimedia-objects {
+          display: none;
+        }
+
+        .avatar-guide {
+          grid-template-columns: 1fr;
+          align-items: center;
+          text-align: center;
+        }
+
+        .story-panel {
+          text-align: left;
+          width: 100%;
+        }
+
+        .robot-arms {
+          width: 152px;
+        }
+
+        .world-visual img {
+          height: 140px;
+        }
+
+        .site-avatar {
+          width: 88px;
+          right: 0.6rem;
+          bottom: 0.6rem;
+        }
+
+        .site-avatar.expanded .site-avatar-body {
+          transform: scale(1.16);
+        }
+
+        .site-avatar .robot-head {
+          width: 64px;
+          height: 52px;
+        }
+
+        .site-avatar .robot-torso,
+        .site-avatar .robot-arms,
+        .site-avatar .robot-legs,
+        .site-avatar .robot-neck {
+          display: none;
+        }
+
+        .site-avatar-bubble {
+          display: none;
+        }
+
+        .site-avatar-helper {
+          display: none;
+        }
+
+        .mission-ai-controls {
+          grid-template-columns: 1fr;
+        }
+
+        .tools-compact {
+          grid-template-columns: 1fr;
+        }
+
+      }
+
+      @media (hover: none), (pointer: coarse) {
+        .cursor-dot,
+        .cursor-ring {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="background-animation"></div>
+    <div class="grid-lines"></div>
+    <div class="scan-line"></div>
+    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+    <div class="particles" aria-hidden="true">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <div class="multimedia-objects" aria-hidden="true">
+      <div class="floating-object object-image" data-sections="inicio concepto pantallazos">
+        <span class="object-ring"></span>
+        <span class="object-core">IMG</span>
+        <span class="object-label">Imagen</span>
+      </div>
+      <div class="floating-object object-audio object-wave" data-sections="inicio fundamentos areas">
+        <span class="object-ring"></span>
+        <span class="object-core">SND</span>
+        <span class="object-label">Audio</span>
+      </div>
+      <div class="floating-object object-video" data-sections="concepto preparacion">
+        <span class="object-ring"></span>
+        <span class="object-core">ST</span>
+        <span class="object-label">Historia</span>
+      </div>
+      <div class="floating-object object-grid" data-sections="fundamentos herramientas">
+        <span class="object-ring"></span>
+        <span class="object-core">GRID</span>
+        <span class="object-label">Estructura</span>
+      </div>
+      <div class="floating-object object-ux" data-sections="areas escape-room">
+        <span class="object-ring"></span>
+        <span class="object-core">XR</span>
+        <span class="object-label">Interaccion</span>
+      </div>
+      <div class="floating-object object-tools" data-sections="herramientas pantallazos">
+        <span class="object-ring"></span>
+        <span class="object-core">UI</span>
+        <span class="object-label">Interfaces</span>
+      </div>
+      <div class="floating-object object-coreline" data-sections="preparacion escape-room">
+        <span class="object-ring"></span>
+        <span class="object-core">NEX</span>
+        <span class="object-label">Nucleo</span>
+      </div>
+      <div class="floating-object object-code" data-sections="herramientas escape-room">
+        <span class="object-ring"></span>
+        <span class="object-core">&lt;/&gt;</span>
+        <span class="object-label">Codigo</span>
+      </div>
+    </div>
+
+    <header>
+      <nav>
+        <div class="logo">NEXARA</div>
+
+        <div class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#inicio" data-section="inicio" class="active">Inicio</a></li>
+          <li><a href="#concepto" data-section="concepto">Concepto</a></li>
+          <li><a href="#preparacion" data-section="preparacion">Mision</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="progress-container" aria-hidden="true">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <main>
+      <section id="inicio" class="active">
+        <div class="video-background">
+          <video autoplay muted loop playsinline>
+            <source src="https://cdn.coverr.co/videos/coverr-programming-code-on-computer-1567/1080p.mp4" type="video/mp4" />
+          </video>
+          <div class="video-overlay"></div>
+        </div>
+
+        <div class="hero-content animate-in">
+          <h1 class="glitch-title">NEXARA</h1>
+          <p class="subtitle">Sistema de Aprendizaje <span>Interactivo</span></p>
+          <p style="color: var(--color-text-muted); margin-bottom: 2rem; max-width: 720px;">
+            Aprende los fundamentos de Ingenieria Multimedia y desbloquea una mision tipo Escape Room para demostrar tus conocimientos.
+          </p>
+          <button class="start-btn" data-go="concepto">Iniciar experiencia</button>
+        </div>
+
+        <div class="scroll-indicator" data-go="concepto">
+          <span>Desplazate para explorar</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M7 13l5 5 5-5"></path>
+            <path d="M7 6l5 5 5-5"></path>
+          </svg>
+        </div>
+      </section>
+
+      <section id="concepto" class="hidden">
+        <div class="container">
+          <h2 class="section-title animate-in">Que es Ingenieria Multimedia</h2>
+          <p class="section-subtitle animate-in">Una disciplina que integra tecnologia, narrativa visual, audio, programacion e interaccion para construir experiencias digitales significativas.</p>
+
+          <div class="concept-intro animate-in">
+            <p>
+              La Ingenieria Multimedia une creatividad y ciencia para producir contenidos interactivos en web, videojuegos, audiovisuales, simulaciones y entornos inmersivos. Un profesional multimedia domina lenguaje visual, arquitectura de software y experiencia de usuario para resolver retos reales.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="fundamentos" class="hidden">
+        <div class="container">
+          <h2 class="section-title animate-in">Fundamentos</h2>
+          <p class="section-subtitle animate-in">Seis pilares para construir proyectos multimedia de calidad.</p>
+
+          <div class="card animate-in">
+            <div class="fundamento-card">
+              <div class="fundamento-number">01</div>
+              <div class="fundamento-content">
+                <h3>Diseno y comunicacion visual</h3>
+                <p>Color, tipografia, composicion y narrativa grafica para transmitir mensajes claros y atractivos.</p>
+              </div>
+            </div>
+            <div class="fundamento-card">
+              <div class="fundamento-number">02</div>
+              <div class="fundamento-content">
+                <h3>Programacion interactiva</h3>
+                <p>Lógica de interfaces, manejo de eventos y desarrollo web/app con experiencias dinamicas.</p>
+              </div>
+            </div>
+            <div class="fundamento-card">
+              <div class="fundamento-number">03</div>
+              <div class="fundamento-content">
+                <h3>Audio y video digital</h3>
+                <p>Edicion, compresion y postproduccion para optimizar rendimiento sin perder calidad perceptual.</p>
+              </div>
+            </div>
+            <div class="fundamento-card">
+              <div class="fundamento-number">04</div>
+              <div class="fundamento-content">
+                <h3>Experiencia de usuario (UX)</h3>
+                <p>Investigacion, prototipado y validacion para lograr productos intuitivos y centrados en personas.</p>
+              </div>
+            </div>
+            <div class="fundamento-card">
+              <div class="fundamento-number">05</div>
+              <div class="fundamento-content">
+                <h3>Modelado y sistemas 3D</h3>
+                <p>Creacion de objetos, escenarios e iluminacion para experiencias inmersivas y contenido interactivo.</p>
+              </div>
+            </div>
+            <div class="fundamento-card">
+              <div class="fundamento-number">06</div>
+              <div class="fundamento-content">
+                <h3>Accesibilidad y optimizacion</h3>
+                <p>Buenas practicas para garantizar rendimiento, inclusion y compatibilidad en distintos dispositivos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="areas" class="hidden">
+        <div class="container">
+          <h2 class="section-title animate-in">Areas de Aplicacion</h2>
+          <p class="section-subtitle animate-in">Campos donde la Ingenieria Multimedia tiene impacto directo.</p>
+
+          <div class="card-grid">
+            <article class="card area-card animate-in">
+              <span class="area-icon">🎮</span>
+              <h3>Videojuegos</h3>
+              <p>Diseno de mecanicas, interfaces y mundos inmersivos para entretenimiento y aprendizaje.</p>
+            </article>
+            <article class="card area-card animate-in">
+              <span class="area-icon">🧠</span>
+              <h3>Realidad Extendida</h3>
+              <p>Experiencias de realidad virtual y aumentada para entrenamiento, salud y educacion.</p>
+            </article>
+            <article class="card area-card animate-in">
+              <span class="area-icon">📱</span>
+              <h3>Productos Digitales</h3>
+              <p>Interfaces web y moviles enfocadas en usabilidad, accesibilidad y rendimiento.</p>
+            </article>
+            <article class="card area-card animate-in">
+              <span class="area-icon">🎬</span>
+              <h3>Produccion Audiovisual</h3>
+              <p>Narrativas transmedia, edicion profesional y contenido multiplataforma.</p>
+            </article>
+            <article class="card area-card animate-in">
+              <span class="area-icon">📚</span>
+              <h3>EdTech Interactivo</h3>
+              <p>Plataformas educativas gamificadas, simuladores y recursos digitales para aprendizaje activo.</p>
+            </article>
+            <article class="card area-card animate-in">
+              <span class="area-icon">🏥</span>
+              <h3>Salud Digital</h3>
+              <p>Visualizacion medica, entrenamiento clinico inmersivo y materiales de comunicacion para pacientes.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="herramientas" class="hidden">
+        <div class="container">
+          <h2 class="section-title animate-in">Herramientas Clave</h2>
+          <p class="section-subtitle animate-in">Suite profesional y gratuita para diseno, edicion, 3D, prototipado y desarrollo interactivo.</p>
+
+          <div class="tools-compact">
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-ps">
+                <span class="tool-summary-main">
+                  <span class="tool-logo photoshop">Ps</span>
+                  <span class="tool-summary-text">
+                    <h3>Adobe Photoshop</h3>
+                    <span class="tool-type">Pago · Imagen y composicion</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-ps" hidden>
+                <p>Se usa para retoque, piezas visuales, recursos UI y composiciones para proyectos multimedia educativos.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Retoque</span>
+                  <span class="feature-tag">Mockups</span>
+                  <span class="feature-tag">UI Assets</span>
+                  <span class="feature-tag">Composicion</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-pr">
+                <span class="tool-summary-main">
+                  <span class="tool-logo premiere">Pr</span>
+                  <span class="tool-summary-text">
+                    <h3>Adobe Premiere Pro</h3>
+                    <span class="tool-type">Pago · Edicion de video</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-pr" hidden>
+                <p>Ideal para montaje, ritmo narrativo, subtitulado y exportacion de piezas didacticas multiformato.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Timeline</span>
+                  <span class="feature-tag">Color</span>
+                  <span class="feature-tag">Subtitulos</span>
+                  <span class="feature-tag">Export</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-ae">
+                <span class="tool-summary-main">
+                  <span class="tool-logo photoshop">Ae</span>
+                  <span class="tool-summary-text">
+                    <h3>After Effects</h3>
+                    <span class="tool-type">Pago · Motion graphics</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-ae" hidden>
+                <p>Permite crear animaciones, transiciones y efectos visuales para enriquecer experiencias interactivas.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Animacion</span>
+                  <span class="feature-tag">VFX</span>
+                  <span class="feature-tag">Composicion</span>
+                  <span class="feature-tag">Plantillas</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-bl">
+                <span class="tool-summary-main">
+                  <span class="tool-logo premiere">Bl</span>
+                  <span class="tool-summary-text">
+                    <h3>Blender</h3>
+                    <span class="tool-type">Gratis · Modelado 3D</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-bl" hidden>
+                <p>Solucion completa para modelado, materiales, animacion y render en contenidos XR y simulacion.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">3D</span>
+                  <span class="feature-tag">Texturas</span>
+                  <span class="feature-tag">Rigging</span>
+                  <span class="feature-tag">Render</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-fi">
+                <span class="tool-summary-main">
+                  <span class="tool-logo photoshop">Fi</span>
+                  <span class="tool-summary-text">
+                    <h3>Figma</h3>
+                    <span class="tool-type">Freemium · UX/UI colaborativo</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-fi" hidden>
+                <p>Util para wireframes, prototipos navegables y handoff limpio entre diseno y desarrollo.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Wireframes</span>
+                  <span class="feature-tag">Prototipos</span>
+                  <span class="feature-tag">Design System</span>
+                  <span class="feature-tag">Handoff</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-da">
+                <span class="tool-summary-main">
+                  <span class="tool-logo premiere">Da</span>
+                  <span class="tool-summary-text">
+                    <h3>DaVinci Resolve</h3>
+                    <span class="tool-type">Gratis · Video y color</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-da" hidden>
+                <p>Combina edicion, color avanzado, audio y post para produccion audiovisual completa.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Color Grading</span>
+                  <span class="feature-tag">Fusion</span>
+                  <span class="feature-tag">Fairlight</span>
+                  <span class="feature-tag">Export Pro</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-kd">
+                <span class="tool-summary-main">
+                  <span class="tool-logo photoshop">Kd</span>
+                  <span class="tool-summary-text">
+                    <h3>Krita</h3>
+                    <span class="tool-type">Gratis · Ilustracion digital</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-kd" hidden>
+                <p>Excelente para concept art, fondos, personajes y piezas creativas para narrativas multimedia.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Ilustracion</span>
+                  <span class="feature-tag">Concept Art</span>
+                  <span class="feature-tag">Pinceles</span>
+                  <span class="feature-tag">Texturas</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-gm">
+                <span class="tool-summary-main">
+                  <span class="tool-logo premiere">Gm</span>
+                  <span class="tool-summary-text">
+                    <h3>GIMP</h3>
+                    <span class="tool-type">Gratis · Edicion de imagen</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-gm" hidden>
+                <p>Alternativa abierta para retoque, capas y exportacion de imagenes para web y apps.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Capas</span>
+                  <span class="feature-tag">Retoque</span>
+                  <span class="feature-tag">PNG</span>
+                  <span class="feature-tag">SVG</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-un">
+                <span class="tool-summary-main">
+                  <span class="tool-logo photoshop">Un</span>
+                  <span class="tool-summary-text">
+                    <h3>Unity</h3>
+                    <span class="tool-type">Freemium · Experiencias interactivas</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-un" hidden>
+                <p>Motor para simuladores y mundos interactivos que mezclan multimedia, fisica y logica en tiempo real.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Game Dev</span>
+                  <span class="feature-tag">XR</span>
+                  <span class="feature-tag">C#</span>
+                  <span class="feature-tag">Prototipos</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-vs">
+                <span class="tool-summary-main">
+                  <span class="tool-logo premiere">Vs</span>
+                  <span class="tool-summary-text">
+                    <h3>Visual Studio Code</h3>
+                    <span class="tool-type">Gratis · Desarrollo web</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-vs" hidden>
+                <p>Editor para construir interfaces con HTML, CSS y JavaScript, con soporte Git y depuracion.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">HTML/CSS/JS</span>
+                  <span class="feature-tag">Git</span>
+                  <span class="feature-tag">Debug</span>
+                  <span class="feature-tag">Extensiones</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-ai">
+                <span class="tool-summary-main">
+                  <span class="tool-logo photoshop">Ai</span>
+                  <span class="tool-summary-text">
+                    <h3>Adobe Illustrator</h3>
+                    <span class="tool-type">Pago · Diseno vectorial</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-ai" hidden>
+                <p>Permite crear iconos, infografias y sistemas visuales escalables para interfaces, senaletica y material educativo.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Vector</span>
+                  <span class="feature-tag">Iconografia</span>
+                  <span class="feature-tag">Infografias</span>
+                  <span class="feature-tag">Branding</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tool-accordion animate-in" data-tool-card>
+              <button class="tool-summary" type="button" aria-expanded="false" aria-controls="tool-details-au">
+                <span class="tool-summary-main">
+                  <span class="tool-logo premiere">Au</span>
+                  <span class="tool-summary-text">
+                    <h3>Audacity</h3>
+                    <span class="tool-type">Gratis · Edicion de audio</span>
+                  </span>
+                </span>
+                <span class="tool-expand-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="tool-details" id="tool-details-au" hidden>
+                <p>Software abierto para limpiar ruido, cortar voces y preparar pistas sonoras para videos, podcasts y recursos interactivos.</p>
+                <div class="tool-features">
+                  <span class="feature-tag">Grabacion</span>
+                  <span class="feature-tag">Limpieza</span>
+                  <span class="feature-tag">Edicion</span>
+                  <span class="feature-tag">Exportacion</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+        </div>
+      </section>
+
+      <section id="pantallazos" class="hidden">
+        <div class="container">
+          <h2 class="section-title animate-in">Pantallazos y Trabajos en Desarrollo</h2>
+          <p class="section-subtitle animate-in">Vistas de interfaces reales y avances de proyectos multimedia en proceso.</p>
+
+          <div class="card-grid">
+            <article class="card animate-in">
+              <img
+                src="https://images.unsplash.com/photo-1572044162444-ad60f128bdea?auto=format&fit=crop&w=1200&q=80"
+                alt="Interfaz de edicion y composicion visual"
+                style="width: 100%; border-radius: 14px; margin-bottom: 1rem; max-height: 220px; object-fit: cover;"
+              />
+              <h3 class="card-title">Diseno UI en Prototipo</h3>
+              <p class="card-text">Flujo de wireframes, componentes reutilizables y prueba de navegacion para una plataforma educativa.</p>
+            </article>
+
+            <article class="card animate-in">
+              <img
+                src="https://images.unsplash.com/photo-1626544827763-d516dce335e2?auto=format&fit=crop&w=1200&q=80"
+                alt="Timeline de edicion de video en desarrollo"
+                style="width: 100%; border-radius: 14px; margin-bottom: 1rem; max-height: 220px; object-fit: cover;"
+              />
+              <h3 class="card-title">Edicion Audiovisual en Curso</h3>
+              <p class="card-text">Construccion de una pieza educativa con subtitulos, correccion de color y transiciones para microlecciones.</p>
+            </article>
+
+            <article class="card animate-in">
+              <img
+                src="https://images.unsplash.com/photo-1610563166150-b34df4f3bcd6?auto=format&fit=crop&w=1200&q=80"
+                alt="Escena de modelado 3D en fase de bloqueo"
+                style="width: 100%; border-radius: 14px; margin-bottom: 1rem; max-height: 220px; object-fit: cover;"
+              />
+              <h3 class="card-title">Escena 3D en Bloqueo</h3>
+              <p class="card-text">Iteracion de volumetria, iluminacion base y pruebas de camara para una experiencia inmersiva XR.</p>
+            </article>
+
+            <article class="card animate-in">
+              <img
+                src="https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&q=80"
+                alt="Dashboard de desarrollo web con codigo"
+                style="width: 100%; border-radius: 14px; margin-bottom: 1rem; max-height: 220px; object-fit: cover;"
+              />
+              <h3 class="card-title">Integracion Front-End</h3>
+              <p class="card-text">Conexion entre diseno y codigo para entregar una interfaz accesible, responsiva y optimizada.</p>
+            </article>
+
+            <article class="card animate-in">
+              <img
+                src="https://images.unsplash.com/photo-1617471346061-5d329ab9c574?auto=format&fit=crop&w=1200&q=80"
+                alt="Panel de color grading y postproduccion"
+                style="width: 100%; border-radius: 14px; margin-bottom: 1rem; max-height: 220px; object-fit: cover;"
+              />
+              <h3 class="card-title">Color y Postproduccion</h3>
+              <p class="card-text">Ajuste de contraste, color y atmosfera para mejorar la legibilidad visual de contenidos didacticos.</p>
+            </article>
+
+            <article class="card animate-in">
+              <img
+                src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=1200&q=80"
+                alt="Tablero de tareas de proyecto multimedia"
+                style="width: 100%; border-radius: 14px; margin-bottom: 1rem; max-height: 220px; object-fit: cover;"
+              />
+              <h3 class="card-title">Gestion de Sprint Multimedia</h3>
+              <p class="card-text">Seguimiento de backlog, entregables y validaciones de usuario para iteraciones semanales.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="preparacion" class="hidden">
+        <div class="container preparacion-container">
+          <div class="preparacion-card animate-in">
+            <div class="preparacion-content">
+              <span class="preparacion-icon">🧩</span>
+              <h2>Preparacion para la restauracion</h2>
+              <p>NEXARA fue fragmentado en 5 mundos. Supera cada puzzle, recupera su energia y reactiva el nucleo central del sistema.</p>
+
+              <div class="preparacion-stats">
+                <div class="stat">
+                  <div class="stat-number">5</div>
+                  <div class="stat-label">Mundos</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-number">15</div>
+                  <div class="stat-label">Minutos</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-number">1</div>
+                  <div class="stat-label">Nucleo</div>
+                </div>
+              </div>
+
+              <button class="escape-btn" data-go="escape-room">Iniciar mision</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="escape-room" class="hidden">
+        <div class="container escape-container">
+          <h2 class="section-title animate-in">Escape Room Multimedia</h2>
+          <p class="section-subtitle animate-in">Cinco mundos, cinco puzzles y un unico objetivo: restaurar NEXARA.</p>
+
+          <div class="mission-ai-panel animate-in" id="missionAiPanel" hidden aria-hidden="true">
+            <div class="mission-ai-head">
+              <h3 class="mission-ai-title">AX-5 Asistente de Mision</h3>
+              <div class="mission-ai-head-actions">
+                <span class="mission-ai-status" id="missionAiStatus">AX-5 en linea y listo para ayudarte.</span>
+                <button class="mission-ai-close" id="missionAiCloseBtn" type="button">Ocultar</button>
+              </div>
+            </div>
+            <p class="mission-ai-response" id="missionAiResponse">
+              AX-5 listo. Escribe tu duda o usa los botones de pista para recibir ayuda inmediata.
+            </p>
+            <div class="mission-ai-history" id="missionAiHistory" aria-live="polite"></div>
+            <div class="mission-ai-controls">
+              <input
+                id="missionAiInput"
+                class="mission-ai-input"
+                type="text"
+                placeholder="Ejemplo: dame una pista de la clave 2 del mundo 3"
+                autocomplete="off"
+              />
+              <button class="mission-ai-btn primary" id="missionAiAskBtn" type="button">Preguntar</button>
+              <button class="mission-ai-btn secondary" id="missionAiHintBtn" type="button">Pista rapida</button>
+            </div>
+            <div class="mission-ai-chips">
+              <button class="mission-ai-chip" type="button" data-ai-prompt="Dame una pista del mundo actual">Pista del mundo actual</button>
+              <button class="mission-ai-chip" type="button" data-ai-prompt="No entiendo la clave 1">No entiendo la clave 1</button>
+              <button class="mission-ai-chip" type="button" data-ai-prompt="Como desbloqueo el crucigrama">Como desbloquear crucigrama</button>
+              <button class="mission-ai-chip" type="button" data-ai-prompt="Recuerda mis ultimas preguntas">Recordar preguntas</button>
+              <button class="mission-ai-chip" type="button" data-ai-prompt="Dame mi estado de progreso">Ver progreso</button>
+            </div>
+          </div>
+
+          <div class="gems-rack" id="fragmentsRack" aria-label="Fragmentos de energia recuperados">
+            <span class="gem-item" data-fragment="1">◇</span>
+            <span class="gem-item" data-fragment="2">◇</span>
+            <span class="gem-item" data-fragment="3">◇</span>
+            <span class="gem-item" data-fragment="4">◇</span>
+            <span class="gem-item" data-fragment="5">◇</span>
+          </div>
+
+          <div class="escape-screen active" id="screen-mission">
+            <div class="mission-card">
+              <span class="mission-icon">🚀</span>
+              <h3>Mision NEXARA: Restauracion del Nucleo</h3>
+
+              <div class="avatar-guide">
+                <div>
+                  <div class="robot-full" id="avatarGuide" aria-hidden="true">
+                    <div class="robot-antenna"></div>
+                    <div class="robot-head">
+                      <span class="robot-eye"></span>
+                      <span class="robot-eye"></span>
+                      <span class="robot-mouth"></span>
+                    </div>
+                    <div class="robot-neck"></div>
+                    <div class="robot-torso"><span class="core-light"></span></div>
+                    <div class="robot-arms">
+                      <span class="arm left"></span>
+                      <span class="arm right"></span>
+                    </div>
+                    <div class="robot-legs">
+                      <span class="leg left"></span>
+                      <span class="leg right"></span>
+                    </div>
+                  </div>
+                  <div class="avatar-status"><span class="status-dot"></span><span id="avatarStatus">AX-5 en linea</span></div>
+                </div>
+                <div class="story-panel">
+                  <h4>Guia de Sistema</h4>
+                  <p class="mission-briefing" id="storyText"></p>
+                </div>
+              </div>
+
+              <div class="mission-objectives">
+                <h4>Objetivos de la mision</h4>
+                <ul>
+                  <li><span class="obj-number">1</span>Mundo Imagen: interpreta composicion y narrativa visual.</li>
+                  <li><span class="obj-number">2</span>Mundo Sonido: identifica la mejor practica de audio digital.</li>
+                  <li><span class="obj-number">3</span>Mundo Animacion: elige el flujo correcto de produccion.</li>
+                  <li><span class="obj-number">4</span>Mundo Codigo: resuelve la logica de interaccion.</li>
+                  <li><span class="obj-number">5</span>Mundo Nucleo: valida el codigo maestro para restaurar el sistema.</li>
+                </ul>
+              </div>
+
+              <div class="mission-stats">
+                <div class="m-stat">
+                  <span class="m-stat-icon">🌐</span>
+                  <span class="m-stat-value">5</span>
+                  <span class="m-stat-label">Mundos</span>
+                </div>
+                <div class="m-stat">
+                  <span class="m-stat-icon">🧠</span>
+                  <span class="m-stat-value">L+C</span>
+                  <span class="m-stat-label">Logica y Creatividad</span>
+                </div>
+                <div class="m-stat">
+                  <span class="m-stat-icon">⚡</span>
+                  <span class="m-stat-value">Critica</span>
+                  <span class="m-stat-label">Estabilidad</span>
+                </div>
+              </div>
+
+              <button class="escape-start-btn" id="startMissionBtn">
+                <span class="btn-text">Comenzar</span>
+                <span class="btn-icon">▶</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="escape-screen" id="screen-level-1">
+            <div class="level-header">
+              <span class="level-badge">Mundo 1</span>
+              <h3 class="level-title">Mundo Imagen: Composicion Visual</h3>
+              <div class="level-progress" data-progress="1">
+                <span class="progress-dot" data-step="1"></span>
+                <span class="progress-dot" data-step="2"></span>
+                <span class="progress-dot" data-step="3"></span>
+                <span class="progress-dot" data-step="4"></span>
+                <span class="progress-dot" data-step="5"></span>
+              </div>
+            </div>
+
+            <div class="world-visual" aria-hidden="true">
+              <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=1400&q=80" alt="Mundo Imagen con paneles de diseno visual" />
+              <p class="world-caption">Mundo Imagen: la red visual se estabiliza al recuperar la jerarquia y el contraste.</p>
+            </div>
+
+            <div class="question-card">
+              <div class="question-number">Puzzle 1 de 5</div>
+              <p class="question-text">Para guiar mejor la mirada del usuario en una interfaz educativa, ¿que principio conviene priorizar?</p>
+              <div class="options-grid" data-level="1">
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">Usar colores aleatorios en cada bloque.</span>
+                </button>
+                <button class="option-btn" data-correct="true">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">Crear jerarquia visual con contraste, escala y espaciado.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">Colocar todos los elementos con el mismo peso visual.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">D</span>
+                  <span class="option-text">Eliminar titulos para ahorrar espacio.</span>
+                </button>
+              </div>
+              <div class="feedback-container">
+                <div class="feedback hidden" id="feedback-1"></div>
+              </div>
+            </div>
+
+            <div class="question-card crossword-card world-extra" data-level="1">
+              <div class="question-number">Puzzle extra: Crucigrama Visual</div>
+              <p class="question-text">Completa las claves del mundo Imagen para activar el fragmento.</p>
+
+              <ol class="crossword-clues">
+                <li>Base del lenguaje visual para transmitir emociones. (5 letras)</li>
+                <li>Conjunto de letras y estilo para legibilidad. (10 letras)</li>
+                <li>Organizacion de elementos en pantalla. (11 letras)</li>
+              </ol>
+
+              <div class="crossword-grid">
+                <div class="crossword-item">
+                  <label for="cw1-1">Clave 1</label>
+                  <input id="cw1-1" class="crossword-input extra-input" data-answer="COLOR" type="text" maxlength="5" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw1-2">Clave 2</label>
+                  <input id="cw1-2" class="crossword-input extra-input" data-answer="TIPOGRAFIA" type="text" maxlength="10" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw1-3">Clave 3</label>
+                  <input id="cw1-3" class="crossword-input extra-input" data-answer="COMPOSICION" type="text" maxlength="11" autocomplete="off" disabled />
+                </div>
+              </div>
+
+              <div class="crossword-actions">
+                <button class="crossword-btn check-extra-btn" data-level="1" type="button" disabled>Validar puzzle</button>
+              </div>
+
+              <div class="feedback-container">
+                <div class="feedback hidden extra-feedback" id="feedback-extra-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="escape-screen" id="screen-level-2">
+            <div class="level-header">
+              <span class="level-badge">Mundo 2</span>
+              <h3 class="level-title">Mundo Sonido: Audio Digital</h3>
+              <div class="level-progress" data-progress="2">
+                <span class="progress-dot" data-step="1"></span>
+                <span class="progress-dot" data-step="2"></span>
+                <span class="progress-dot" data-step="3"></span>
+                <span class="progress-dot" data-step="4"></span>
+                <span class="progress-dot" data-step="5"></span>
+              </div>
+            </div>
+
+            <div class="world-visual" aria-hidden="true">
+              <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1400&q=80" alt="Mundo Sonido con equipos de audio digital" />
+              <p class="world-caption">Mundo Sonido: ecualiza frecuencias para limpiar la voz y reducir el ruido del sistema.</p>
+            </div>
+
+            <div class="question-card">
+              <div class="question-number">Puzzle 2 de 5</div>
+              <p class="question-text">¿Que practica mejora la inteligibilidad de voz en un video didactico?</p>
+              <div class="options-grid" data-level="2">
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">Subir al maximo la musica de fondo.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">Evitar cualquier normalizacion de volumen.</span>
+                </button>
+                <button class="option-btn" data-correct="true">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">Aplicar ecualizacion y balance para priorizar la voz.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">D</span>
+                  <span class="option-text">Exportar sin revisar picos de audio.</span>
+                </button>
+              </div>
+              <div class="feedback-container">
+                <div class="feedback hidden" id="feedback-2"></div>
+              </div>
+            </div>
+
+            <div class="question-card crossword-card world-extra" data-level="2">
+              <div class="question-number">Puzzle extra: Crucigrama Sonoro</div>
+              <p class="question-text">Descifra las claves del audio digital para recuperar el fragmento.</p>
+
+              <ol class="crossword-clues">
+                <li>Componente trabajado en el fundamento "Audio y video digital". (5 letras)</li>
+                <li>Proceso clave para piezas audiovisuales en herramientas como Premiere o DaVinci. (7 letras)</li>
+                <li>Ajuste mencionado en el quiz para priorizar la voz. (7 letras)</li>
+              </ol>
+
+              <div class="crossword-grid">
+                <div class="crossword-item">
+                  <label for="cw2-1">Clave 1</label>
+                  <input id="cw2-1" class="crossword-input extra-input" data-answer="AUDIO" type="text" maxlength="5" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw2-2">Clave 2</label>
+                  <input id="cw2-2" class="crossword-input extra-input" data-answer="EDICION" type="text" maxlength="7" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw2-3">Clave 3</label>
+                  <input id="cw2-3" class="crossword-input extra-input" data-answer="BALANCE" type="text" maxlength="7" autocomplete="off" disabled />
+                </div>
+              </div>
+
+              <div class="crossword-actions">
+                <button class="crossword-btn check-extra-btn" data-level="2" type="button" disabled>Validar puzzle</button>
+              </div>
+
+              <div class="feedback-container">
+                <div class="feedback hidden extra-feedback" id="feedback-extra-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="escape-screen" id="screen-level-3">
+            <div class="level-header">
+              <span class="level-badge">Mundo 3</span>
+              <h3 class="level-title">Mundo Animacion: Flujo de Produccion</h3>
+              <div class="level-progress" data-progress="3">
+                <span class="progress-dot" data-step="1"></span>
+                <span class="progress-dot" data-step="2"></span>
+                <span class="progress-dot" data-step="3"></span>
+                <span class="progress-dot" data-step="4"></span>
+                <span class="progress-dot" data-step="5"></span>
+              </div>
+            </div>
+
+            <div class="world-visual" aria-hidden="true">
+              <img src="https://images.unsplash.com/photo-1574717024453-3540560aa4e8?auto=format&fit=crop&w=1400&q=80" alt="Mundo Animacion con timeline de motion graphics" />
+              <p class="world-caption">Mundo Animacion: sincroniza storyboard, movimiento y exportacion para activar el flujo.</p>
+            </div>
+
+            <div class="question-card">
+              <div class="question-number">Puzzle 3 de 5</div>
+              <p class="question-text">Elige la secuencia mas coherente para crear una microanimacion educativa:</p>
+              <div class="options-grid" data-level="3">
+                <button class="option-btn" data-correct="true">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">Guion visual -> storyboard -> animacion -> exportacion.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">Exportacion -> animacion -> guion -> storyboard.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">Storyboard -> exportacion -> mezcla -> guion visual.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">D</span>
+                  <span class="option-text">Color final -> render final -> idea -> guion.</span>
+                </button>
+              </div>
+              <div class="feedback-container">
+                <div class="feedback hidden" id="feedback-3"></div>
+              </div>
+            </div>
+
+            <div class="question-card crossword-card world-extra" data-level="3">
+              <div class="question-number">Puzzle extra: Crucigrama Motion</div>
+              <p class="question-text">Resuelve las pistas de animacion para estabilizar este mundo.</p>
+
+              <ol class="crossword-clues">
+                <li>Tecnica central de este mundo y de herramientas como After Effects. (9 letras)</li>
+                <li>Etapa final del flujo: guion visual -> storyboard -> animacion -> ____ . (11 letras)</li>
+                <li>Proceso de salida visual muy usado en 3D con Blender. (6 letras)</li>
+              </ol>
+
+              <div class="crossword-grid">
+                <div class="crossword-item">
+                  <label for="cw3-1">Clave 1</label>
+                  <input id="cw3-1" class="crossword-input extra-input" data-answer="ANIMACION" type="text" maxlength="9" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw3-2">Clave 2</label>
+                  <input id="cw3-2" class="crossword-input extra-input" data-answer="EXPORTACION" type="text" maxlength="11" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw3-3">Clave 3</label>
+                  <input id="cw3-3" class="crossword-input extra-input" data-answer="RENDER" type="text" maxlength="6" autocomplete="off" disabled />
+                </div>
+              </div>
+
+              <div class="crossword-actions">
+                <button class="crossword-btn check-extra-btn" data-level="3" type="button" disabled>Validar puzzle</button>
+              </div>
+
+              <div class="feedback-container">
+                <div class="feedback hidden extra-feedback" id="feedback-extra-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="escape-screen" id="screen-level-4">
+            <div class="level-header">
+              <span class="level-badge">Mundo 4</span>
+              <h3 class="level-title">Mundo Codigo: Interaccion y UX</h3>
+              <div class="level-progress" data-progress="4">
+                <span class="progress-dot" data-step="1"></span>
+                <span class="progress-dot" data-step="2"></span>
+                <span class="progress-dot" data-step="3"></span>
+                <span class="progress-dot" data-step="4"></span>
+                <span class="progress-dot" data-step="5"></span>
+              </div>
+            </div>
+
+            <div class="world-visual" aria-hidden="true">
+              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1400&q=80" alt="Mundo Codigo con interfaz de desarrollo" />
+              <p class="world-caption">Mundo Codigo: cada evento y feedback define la experiencia de usuario en tiempo real.</p>
+            </div>
+
+            <div class="question-card">
+              <div class="question-number">Puzzle 4 de 5</div>
+              <p class="question-text">En una experiencia sin recargar pagina, ¿que enfoque ayuda mas a la navegacion del usuario?</p>
+              <div class="options-grid" data-level="4">
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">A</span>
+                  <span class="option-text">Ocultar toda retroalimentacion para mantener misterio.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">B</span>
+                  <span class="option-text">Cambiar rutas al azar en cada clic.</span>
+                </button>
+                <button class="option-btn" data-correct="true">
+                  <span class="option-letter">C</span>
+                  <span class="option-text">Mostrar estado activo, progreso y feedback inmediato.</span>
+                </button>
+                <button class="option-btn" data-correct="false">
+                  <span class="option-letter">D</span>
+                  <span class="option-text">Limitar toda interaccion a un solo boton.</span>
+                </button>
+              </div>
+              <div class="feedback-container">
+                <div class="feedback hidden" id="feedback-4"></div>
+              </div>
+            </div>
+
+            <div class="question-card crossword-card world-extra" id="crosswordPanel" data-level="4">
+              <div class="question-number">Puzzle extra: Crucigrama UX</div>
+              <p class="question-text">Resuelve estas claves para completar el Mundo Codigo. Primero responde el quiz.</p>
+
+              <ol class="crossword-clues">
+                <li>Siglas de experiencia de usuario, base de este mundo. (2 letras)</li>
+                <li>Lenguaje base para estructurar paginas web. (4 letras)</li>
+                <li>Concepto de programacion interactiva: manejo de ______. (7 letras)</li>
+              </ol>
+
+              <div class="crossword-grid">
+                <div class="crossword-item">
+                  <label for="cw1">Clave 1</label>
+                  <input id="cw1" class="crossword-input extra-input" data-answer="UX" type="text" maxlength="2" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw2">Clave 2</label>
+                  <input id="cw2" class="crossword-input extra-input" data-answer="HTML" type="text" maxlength="4" autocomplete="off" disabled />
+                </div>
+                <div class="crossword-item">
+                  <label for="cw3">Clave 3</label>
+                  <input id="cw3" class="crossword-input extra-input" data-answer="EVENTOS" type="text" maxlength="7" autocomplete="off" disabled />
+                </div>
+              </div>
+
+              <div class="crossword-actions">
+                <button id="checkCrosswordBtn" class="crossword-btn check-extra-btn" data-level="4" type="button" disabled>Validar crucigrama</button>
+              </div>
+
+              <div class="feedback-container">
+                <div class="feedback hidden extra-feedback" id="feedback-extra-4"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="escape-screen" id="screen-level-5">
+            <div class="level-header">
+              <span class="level-badge">Mundo 5</span>
+              <h3 class="level-title">Nucleo Central: Codigo Maestro</h3>
+              <div class="level-progress" data-progress="5">
+                <span class="progress-dot" data-step="1"></span>
+                <span class="progress-dot" data-step="2"></span>
+                <span class="progress-dot" data-step="3"></span>
+                <span class="progress-dot" data-step="4"></span>
+                <span class="progress-dot" data-step="5"></span>
+              </div>
+            </div>
+
+            <div class="world-visual" aria-hidden="true">
+              <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1400&q=80" alt="Nucleo central digital de NEXARA" />
+              <p class="world-caption">Mundo Nucleo: introduce el codigo maestro para recomponer todos los fragmentos.</p>
+            </div>
+
+            <div class="code-card locked" id="codeCard">
+              <span class="code-icon">🔐</span>
+              <h3>Ingresa el codigo de restauracion</h3>
+              <p class="code-hint">Panel desordenado: las teclas tienen ruido. Encuentra el orden correcto para formar el nombre del sistema. <em>6 letras.</em></p>
+              <p class="system-note" id="codeAccessNote">Avanza hasta el Mundo 5 para habilitar este panel.</p>
+
+              <div class="code-input-container">
+                <input type="text" maxlength="6" id="codeInput" class="code-input" placeholder="_ _ _ _ _ _" autocomplete="off" disabled />
+              </div>
+
+              <div class="feedback-container">
+                <div class="feedback hidden" id="feedback-5"></div>
+              </div>
+
+              <div class="code-keypad">
+                <button class="keypad-btn" data-key="Q" disabled>Q</button>
+                <button class="keypad-btn" data-key="A" disabled>A</button>
+                <button class="keypad-btn" data-key="Z" disabled>Z</button>
+                <button class="keypad-btn" data-key="R" disabled>R</button>
+                <button class="keypad-btn" data-key="M" disabled>M</button>
+                <button class="keypad-btn" data-key="E" disabled>E</button>
+                <button class="keypad-btn" data-key="X" disabled>X</button>
+                <button class="keypad-btn" data-key="N" disabled>N</button>
+                <button class="keypad-btn" data-key="A" disabled>A</button>
+                <button class="keypad-btn" data-key="L" disabled>L</button>
+                <button class="keypad-btn clear" data-action="clear" disabled>Borrar</button>
+                <button class="keypad-btn submit" data-action="submit" disabled>Validar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="escape-screen" id="screen-victory">
+            <div class="victory-card">
+              <div class="victory-particles" aria-hidden="true">
+                <span class="particle-v">✨</span>
+                <span class="particle-v">💎</span>
+                <span class="particle-v">⚡</span>
+                <span class="particle-v">✨</span>
+                <span class="particle-v">💎</span>
+              </div>
+
+              <span class="victory-icon">🏆</span>
+              <h3 class="victory-title">NEXARA Restaurado</h3>
+              <p class="victory-subtitle">Activaste los cinco mundos y reconstruiste el nucleo central.</p>
+
+              <div class="core-fusion" id="coreFusion" aria-hidden="true">
+                <div class="core-arena">
+                  <span class="fusion-fragment" style="--x: -96px; --y: -10px; --delay: 0s">💎</span>
+                  <span class="fusion-fragment" style="--x: -42px; --y: -84px; --delay: 0.1s">💠</span>
+                  <span class="fusion-fragment" style="--x: 78px; --y: -52px; --delay: 0.2s">💎</span>
+                  <span class="fusion-fragment" style="--x: 84px; --y: 42px; --delay: 0.3s">💠</span>
+                  <span class="fusion-fragment" style="--x: -54px; --y: 84px; --delay: 0.4s">💎</span>
+                  <div class="fusion-core">
+                    <span class="fusion-center"></span>
+                  </div>
+                </div>
+                <p class="fusion-status" id="fusionStatus">Sincronizando fragmentos...</p>
+              </div>
+
+              <div class="victory-stats">
+                <div class="v-stat">
+                  <span class="v-stat-value" id="finalLevels">5/5</span>
+                  <span class="v-stat-label">Mundos Estables</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-stat-value" id="finalAttempts">0</span>
+                  <span class="v-stat-label">Intentos Fallidos</span>
+                </div>
+                <div class="v-stat">
+                  <span class="v-stat-value" id="finalTime">0s</span>
+                  <span class="v-stat-label">Tiempo</span>
+                </div>
+              </div>
+
+              <div class="victory-message">
+                <p>
+                  Reuniste todos los fragmentos de energia. El sistema vuelve a operar y la red de conocimiento multimedia permanece activa.
+                </p>
+              </div>
+
+              <div class="victory-actions">
+                <button class="victory-btn primary" id="restartEscape">Reiniciar mision</button>
+                <button class="victory-btn secondary" data-go="inicio">Volver al inicio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="site-avatar" id="siteAvatar" aria-label="Avatar asistente NEXARA">
+      <div class="site-avatar-body" id="siteAvatarBody" aria-hidden="true">
+        <div class="robot-antenna"></div>
+        <div class="robot-head" id="siteAvatarHead" role="button" tabindex="0" aria-label="Expandir avatar" aria-expanded="false">
+          <span class="robot-eye"></span>
+          <span class="robot-eye"></span>
+          <span class="robot-mouth"></span>
+        </div>
+        <p class="site-avatar-helper" id="avatarAiHelper" hidden>Dale al boton si necesitas mi ayuda</p>
+        <div class="robot-neck"></div>
+        <div class="robot-torso"><span class="core-light"></span></div>
+        <div class="robot-arms">
+          <span class="arm left"></span>
+          <span class="arm right"></span>
+        </div>
+        <div class="robot-legs">
+          <span class="leg left"></span>
+          <span class="leg right"></span>
+        </div>
+      </div>
+      <div class="site-avatar-bubble" id="siteAvatarBubble">AX-5: Navega por los mundos de NEXARA.</div>
+      <div class="site-avatar-actions">
+        <button class="site-avatar-btn secondary" id="avatarAiBtn" type="button" hidden>Necesito ayuda de AX-5</button>
+        <button class="site-avatar-btn" id="avatarVideoBtn" type="button">Videos del tema</button>
+      </div>
+    </aside>
+
+    <div class="video-modal" id="videoModal" aria-hidden="true">
+      <div class="video-modal-backdrop" data-close-videos></div>
+      <div class="video-modal-content" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+        <div class="video-modal-head">
+          <h3 id="videoModalTitle">Videos recomendados de Ingenieria Multimedia</h3>
+          <button class="video-close-btn" type="button" data-close-videos>Cerrar</button>
+        </div>
+        <div class="video-frame-wrap">
+          <iframe
+            id="videoPlayer"
+            src=""
+            title="Video educativo"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="video-list" id="videoList"></div>
+      </div>
+    </div>
+
+    <footer>
+      <p>© <span id="year"></span> NEXARA. Educacion en Ingenieria Multimedia.</p>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="restoration-wave" id="restorationWave" aria-hidden="true"></div>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
